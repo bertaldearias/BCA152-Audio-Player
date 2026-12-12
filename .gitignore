@@ -5,3 +5,8 @@
 .vscode/ipch
 managed_components
 dependencies.locksdkconfig.esp32dev
+
+managed_components
+dependencies.lock
+sdkconfig.esp32dev
+.vscode/settings.json
