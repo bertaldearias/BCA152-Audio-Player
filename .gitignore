@@ -10,3 +10,8 @@ managed_components
 dependencies.lock
 sdkconfig.esp32dev
 .vscode/settings.json
+
+managed_components
+dependencies.lock
+sdkconfig.esp32dev
+.vscode/settings.json
