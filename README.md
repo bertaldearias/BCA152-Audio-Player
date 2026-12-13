@@ -28,7 +28,30 @@ The book targets the ESP32-S3-Box-Lite (color LCD, touch-free buttons, audio cod
 
 ## System Architecture
 
-
+```text
+              +-----------------------------------+
+              |          Application Code         |
+              |  app_main + AppUi (screen, flow)  |
+              +-----------------+-----------------+
+                                |
++-------------------------------+-------------------------------+
+|                 AppButton   AppNav   AppAudio                 |
+|                     Oled driver   Settings                    |
++--------+----------------------+----------------------+--------+
+         |                      |                      |
+         |                      |                      |
++--------+--------+    +--------+--------+    +--------+--------+
+|      SPIFFS     |    |    MP3 Player   |    |       NVS       |
+| info.json + mp3 |    |  helix decoder  |    |  saved settings |
+| (flash storage) |    |  volume wrapper |    |     (volume)    |
++--------+--------+    +--------+--------+    +--------+--------+
+         |                      |                      |
+         |                      |                      |
++--------+----------------------+----------------------+--------+
+|                    Hardware (ESP32 DevKit)                    |
+|           OLED | 3 buttons | MAX98357A amp + speaker          |
++---------------------------------------------------------------+
+```
 
 | Class / file | Responsibility |
 |---|---|
@@ -41,7 +64,30 @@ The book targets the ESP32-S3-Box-Lite (color LCD, touch-free buttons, audio cod
 
 ## FreeRTOS Architecture
 
-
+```text
+              +-----------------------------------+
+              |          Application Code         |
+              |      AppUi handlers (redraw)      |
+              +-----------------+-----------------+
+                                |
++-------------------------------+-------------------------------+
+|        btn_evt task (prio 3)   audio_evt task (prio 3)        |
+|                   Button queue   Audio queue                  |
++--------+----------------------+----------------------+--------+
+         |                      |                      |
+         |                      |                      |
++--------+--------+    +--------+--------+    +--------+--------+
+|   Button timer  |    |   m_ui_access   |    |Audio player task|
+|   (iot_button)  |    |      mutex      |    |    priority 1   |
+| posts eBtnEvent |    |  locks redraws  |    |posts eAudioEvent|
++--------+--------+    +--------+--------+    +--------+--------+
+         |                      |                      |
+         |                      |                      |
++--------+----------------------+----------------------+--------+
+|                            Hardware                           |
+|                        GPIO | I2S | I2C                       |
++---------------------------------------------------------------+
+```
 
 ## Hardware / Simulated Components
 
@@ -177,17 +223,17 @@ Expected monitor output at start: `SPIFFS: ESP_OK`.
 
 ## Running the Wokwi Simulation
 
-Not applicable. This project was tested on physical hardware only. It was not simulated in Wokwi. The circuit is described by the pin table above.
-
-*(Wokwi circuit image: not available.)*
+Not applicable. The project was built and tested on physical hardware, not simulated in Wokwi. The circuit is described by the Hardware and Pin Configuration tables above.
 
 ## Unit Testing
 
-No unit tests were written for this project. Behaviour was checked manually on the board (see Functional Verification).
+No automated unit tests were written. All behaviour was checked manually on the board, using the test list in Functional Verification.
 
 ## Static Code Analysis
 
-No static analysis was run. It can be added with `pio check`.
+`pio check` (cppcheck) was run on the project. It stopped with the error "cppcheck failed to perform check" on this ESP-IDF project and produced no findings, so no static-analysis result is available.
+
+*(Replace this paragraph with the result once the analysis runs.)*
 
 ## Functional Verification
 
@@ -206,7 +252,6 @@ Based on the book's test list, run on the real hardware:
 
 Results were reported by the author after testing on the board.
 
-*(Finished-system screenshot: add a photo of the working device here.)*
 
 ## Engineering Decisions
 
